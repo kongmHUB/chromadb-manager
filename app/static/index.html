@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaDB Manager</title>
+  <style>
+    :root {
+      --bg: #0c1220;
+      --panel: rgba(16, 25, 44, 0.9);
+      --panel-strong: rgba(24, 38, 66, 0.95);
+      --accent: #ff9b40;
+      --accent-2: #6ce0b7;
+      --text: #f5f7ff;
+      --muted: #8fa3c8;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, rgba(255, 155, 64, 0.12), transparent 25%),
+        radial-gradient(circle at 80% 0%, rgba(108, 224, 183, 0.1), transparent 30%),
+        linear-gradient(135deg, #0a0f1b 0%, #0d1527 60%, #0b1222 100%);
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      background: rgba(255, 155, 64, 0.16);
+      border: 1px solid rgba(255, 155, 64, 0.4);
+      color: var(--accent);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .card {
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.2s ease, background 0.2s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(255, 155, 64, 0.6);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-family: inherit;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .primary {
+      background: linear-gradient(120deg, #ff9b40, #ff7a7a);
+      color: #0a0f1b;
+      box-shadow: 0 10px 30px rgba(255, 122, 122, 0.35);
+    }
+
+    .ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pill {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      gap: 8px;
+    }
+
+    .pill strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .pill small {
+      color: var(--muted);
+    }
+
+    .pill-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table th, .table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .table th {
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chip {
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .status {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .log {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      padding: 8px;
+      white-space: pre-wrap;
+      font-size: 12px;
+      color: #c5d6ff;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #0f1628;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      width: min(640px, 90vw);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .scroll-box {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ChromaDB Manager</h1>
+      <div class="muted">Local persistent client with live controls.</div>
+    </div>
+    <div class="badge" id="dbPath">Loading…</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-label="Collections">
+      <div class="card">
+        <div class="section-title"><span>DB Path</span></div>
+        <input id="dbPathInput" placeholder="/path/to/chroma" />
+        <button class="primary" onclick="changeDbPath()">Switch Path</button>
+        <div id="dbPathStatus" class="status"></div>
+      </div>
+
+      <div class="section-title">
+        <span>Collections</span>
+        <button class="ghost" onclick="loadCollections()">Refresh</button>
+      </div>
+      <div id="collectionsList" class="card" style="gap: 8px;">
+        <div class="muted">No collections yet.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Create / Load</span></div>
+        <label for="collectionName">Name</label>
+        <input id="collectionName" placeholder="analytics-events" />
+
+        <label for="collectionMeta">Metadata (JSON)</label>
+        <textarea id="collectionMeta" placeholder='{"team": "ml", "env": "local"}'></textarea>
+
+        <button class="primary" onclick="createCollection()">Create or Load</button>
+        <div id="createStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Quick Query</span></div>
+        <label for="globalCollection">Collection</label>
+        <select id="globalCollection"></select>
+
+        <label for="globalQueryText">Text</label>
+        <input id="globalQueryText" placeholder="Search phrase" />
+
+        <label for="globalQueryWhere">Filter metadata (JSON)</label>
+        <input id="globalQueryWhere" placeholder='{"tag":"demo"}' />
+
+        <label for="globalQueryLimit">n_results</label>
+        <input id="globalQueryLimit" type="number" value="5" min="1" max="50" />
+
+        <button class="primary" onclick="runGlobalQuery()">Query</button>
+        <div id="globalQueryResults" class="log muted">No query yet.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Full-text Search</span></div>
+        <label for="searchCollection">Collection</label>
+        <select id="searchCollection"></select>
+
+        <label for="searchText">Contains text</label>
+        <input id="searchText" placeholder="substring to match" />
+
+        <label for="searchLimit">Limit</label>
+        <input id="searchLimit" type="number" value="20" min="1" max="100" />
+
+        <button class="primary" onclick="runFullTextSearch()">Search</button>
+        <div id="searchStatus" class="status muted"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Add Document</span></div>
+        <label for="addCollection">Collection</label>
+        <select id="addCollection"></select>
+
+        <label for="addId">ID</label>
+        <input id="addId" placeholder="doc-1" />
+
+        <label for="addDoc">Document</label>
+        <textarea id="addDoc" placeholder="Plain text content"></textarea>
+
+        <label for="addMeta">Metadata (JSON)</label>
+        <textarea id="addMeta" placeholder='{"lang":"en","tag":"demo"}'></textarea>
+
+        <button class="primary" onclick="addDocument()">Add</button>
+        <div id="addStatus" class="status muted"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Details">
+      <div id="detailsCard" class="card">
+        <div class="muted">Select a collection to inspect documents.</div>
+      </div>
+
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal" onclick="backdropClose(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="detailTitle">Document Detail</span>
+        <button class="ghost" onclick="closeModal()">Close</button>
+      </div>
+      <div id="detailMeta" class="muted"></div>
+      <div id="detailBody" class="log muted scroll-box">Loading…</div>
+    </div>
+  </div>
+
+  <script>
+    let activeCollection = null;
+    let collectionsCache = [];
+    let activeDetail = null;
+    let lastQueryCollection = null;
+    let lastQueryResults = [];
+
+    const status = (el, msg, isError = false) => {
+      const target = document.getElementById(el);
+      if (!target) return;
+      target.textContent = msg || "";
+      target.style.color = isError ? "#ff9b9b" : "var(--muted)";
+    };
+
+    const parseJson = (value) => {
+      if (!value || !value.trim()) return {};
+      try {
+        return JSON.parse(value);
+      } catch (err) {
+        throw new Error("Invalid JSON");
+      }
+    };
+
+    async function changeDbPath() {
+      const pathInput = document.getElementById("dbPathInput");
+      const statusEl = document.getElementById("dbPathStatus");
+      const path = (pathInput?.value || "").trim();
+      if (!path) {
+        statusEl.textContent = "Path is required.";
+        return;
+      }
+      statusEl.textContent = "Switching…";
+      const res = await fetch("/api/dbpath", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        statusEl.textContent = `Failed: ${msg}`;
+        return;
+      }
+      const data = await res.json();
+      document.getElementById("dbPath").textContent = data.db_path;
+      statusEl.textContent = "Switched.";
+      await loadCollections();
+    }
+
+    async function loadInfo() {
+      const res = await fetch("/api/info");
+      const data = await res.json();
+      document.getElementById("dbPath").textContent = data.db_path;
+      const pathInput = document.getElementById("dbPathInput");
+      if (pathInput) pathInput.value = data.db_path;
+    }
+
+    async function loadCollections() {
+      const res = await fetch("/api/collections");
+      const data = await res.json();
+      const container = document.getElementById("collectionsList");
+      container.innerHTML = "";
+      collectionsCache = data.collections || [];
+      populateGlobalSelect();
+
+      if (!data.collections.length) {
+        container.innerHTML = '<div class="muted">No collections yet.</div>';
+        return;
+      }
+
+      data.collections.forEach((col) => {
+        const div = document.createElement("div");
+        div.className = "pill";
+        div.innerHTML = `
+          <div>
+            <strong>${col.name}</strong><br />
+            <small>${col.count ?? "?"} docs</small>
+          </div>
+          <div class="pill-actions">
+            <button class="ghost" onclick="selectCollection('${col.name}')">Open</button>
+            <button class="ghost" onclick="deleteCollection('${col.name}')">Delete</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function createCollection() {
+      status("createStatus", "Creating…");
+      const name = document.getElementById("collectionName").value.trim();
+      if (!name) {
+        status("createStatus", "Name is required", true);
+        return;
+      }
+
+      let metadata = {};
+      try {
+        metadata = parseJson(document.getElementById("collectionMeta").value);
+      } catch (err) {
+        status("createStatus", err.message, true);
+        return;
+      }
+
+      const res = await fetch("/api/collections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, metadata }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        status("createStatus", data.detail || "Failed to create collection", true);
+        return;
+      }
+
+      status("createStatus", `Loaded ${name}`);
+      document.getElementById("collectionName").value = "";
+      document.getElementById("collectionMeta").value = "";
+      loadCollections();
+      selectCollection(name);
+    }
+
+    async function deleteCollection(name) {
+      if (!confirm(`Delete collection "${name}"? This cannot be undone.`)) return;
+      await fetch(`/api/collections/${encodeURIComponent(name)}`, { method: "DELETE" });
+      if (activeCollection === name) {
+        activeCollection = null;
+        renderDetails(null);
+      }
+      loadCollections();
+    }
+
+    function renderDetails(data, { showItems = true, docCountLabel = null } = {}) {
+      const details = document.getElementById("detailsCard");
+
+      if (!data) {
+        details.innerHTML = '<div class="muted">Select a collection to inspect documents.</div>';
+        return;
+      }
+
+      activeCollection = data.name;
+      const docCountText = docCountLabel || `${data.items.length} documents`;
+
+      if (!data.items.length || !showItems) {
+        details.innerHTML = `
+          <div class="section-title">
+            <span>${data.name}</span>
+            <span class="chips">
+              <span class="chip" id="docCountChip">${docCountText}</span>
+            </span>
+          </div>
+          ${showItems ? '<div class="muted">No documents in this collection yet.</div>' : ""}
+          <div class="section-title"><span>Query Results</span></div>
+          <div id="inlineQueryResults" class="muted">No query yet.</div>
+        `;
+        return;
+      }
+
+      const rows = data.items
+        .map(
+          (item) => `
+        <tr>
+          <td><code>${item.id}</code></td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button class="ghost" onclick="viewDetail('${data.name}','${item.id}')">Detail</button>
+              <button class="ghost" onclick="deleteItems(['${item.id}'])">Delete</button>
+            </div>
+          </td>
+        </tr>`
+        )
+        .join("");
+
+      details.innerHTML = `
+        <div class="section-title">
+          <span>${data.name}</span>
+          <span class="chips">
+            <span class="chip" id="docCountChip">${docCountText}</span>
+          </span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="table">
+            <thead>
+              <tr><th>ID</th><th>Actions</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <div class="section-title"><span>Query Results</span></div>
+        <div id="inlineQueryResults" class="muted">No query yet.</div>
+      `;
+    }
+
+    async function selectCollection(name, { showItems = true, docCountLabel = null } = {}) {
+      const res = await fetch(`/api/collections/${encodeURIComponent(name)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      renderDetails(data, { showItems, docCountLabel });
+      return data;
+    }
+
+    async function deleteItems(ids, { stayOnResults = false, collectionOverride = null } = {}) {
+      const targetCollection = collectionOverride || activeCollection;
+      if (!targetCollection || !ids.length) return;
+      const res = await fetch(`/api/collections/${encodeURIComponent(targetCollection)}/items`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ids),
+      });
+      if (!res.ok) return;
+      if (stayOnResults && lastQueryCollection === targetCollection) {
+        lastQueryResults = (lastQueryResults || []).filter((r) => !ids.includes(r.id));
+        renderInlineQueryResults(targetCollection, lastQueryResults);
+        return;
+      }
+      selectCollection(targetCollection);
+    }
+
+    function populateGlobalSelect() {
+      const select = document.getElementById("globalCollection");
+      const searchSelect = document.getElementById("searchCollection");
+      const addSelect = document.getElementById("addCollection");
+      if (!select) return;
+      select.innerHTML = "";
+      if (searchSelect) searchSelect.innerHTML = "";
+      if (addSelect) addSelect.innerHTML = "";
+      if (!collectionsCache.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No collections";
+        select.appendChild(opt);
+        if (searchSelect) {
+          const opt2 = opt.cloneNode(true);
+          searchSelect.appendChild(opt2);
+        }
+        if (addSelect) {
+          const opt3 = opt.cloneNode(true);
+          addSelect.appendChild(opt3);
+        }
+        return;
+      }
+      collectionsCache.forEach((col) => {
+        const opt = document.createElement("option");
+        opt.value = col.name;
+        opt.textContent = `${col.name} (${col.count ?? "?"})`;
+        select.appendChild(opt);
+        if (searchSelect) {
+          const opt2 = opt.cloneNode(true);
+          searchSelect.appendChild(opt2);
+        }
+        if (addSelect) {
+          const opt3 = opt.cloneNode(true);
+          addSelect.appendChild(opt3);
+        }
+      });
+    }
+
+    async function runGlobalQuery() {
+      const select = document.getElementById("globalCollection");
+      const collection = select.value;
+      const text = document.getElementById("globalQueryText").value.trim();
+      const n_results = Number(document.getElementById("globalQueryLimit").value) || 5;
+      let where = null;
+      const whereVal = document.getElementById("globalQueryWhere").value;
+      if (!collection) {
+        document.getElementById("globalQueryResults").textContent = "Select a collection first.";
+        return;
+      }
+      if (!text) {
+        document.getElementById("globalQueryResults").textContent = "Enter text to search.";
+        return;
+      }
+      if (whereVal.trim()) {
+        try {
+          where = parseJson(whereVal);
+        } catch (err) {
+          document.getElementById("globalQueryResults").textContent = err.message;
+          return;
+        }
+      }
+
+      console.log("query params", { collection, text, n_results, where });
+      const res = await fetch("/api/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collection, text, n_results, where }),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        document.getElementById("globalQueryResults").textContent = `Query failed: ${errText}`;
+        return;
+      }
+      const data = await res.json();
+      document.getElementById("globalQueryResults").textContent = "Refreshing…";
+      await selectCollection(collection, { showItems: false, docCountLabel: `${(data.results || []).length} results` });
+      renderInlineQueryResults(collection, data.results || []);
+      document.getElementById("globalQueryResults").textContent = "Results shown in collection card.";
+    }
+
+    async function runFullTextSearch() {
+      const select = document.getElementById("searchCollection");
+      const collection = select.value;
+      const text = document.getElementById("searchText").value.trim();
+      const limit = Number(document.getElementById("searchLimit").value) || 20;
+      const statusEl = document.getElementById("searchStatus");
+      if (!collection) {
+        statusEl.textContent = "Select a collection first.";
+        return;
+      }
+      if (!text) {
+        statusEl.textContent = "Enter text to search.";
+        return;
+      }
+      console.log("full-text params", { collection, text, limit });
+      const res = await fetch(`/api/collections/${encodeURIComponent(collection)}/search`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, limit }),
+      });
+      if (!res.ok) {
+        statusEl.textContent = "Search failed.";
+        return;
+      }
+      const data = await res.json();
+      statusEl.textContent = "Refreshing…";
+      await selectCollection(collection, { showItems: false, docCountLabel: `${(data.results || []).length} matches` });
+      renderInlineQueryResults(collection, data.results || []);
+      statusEl.textContent = "Results shown in collection card.";
+    }
+
+    async function addDocument() {
+      const select = document.getElementById("addCollection");
+      const collection = select.value;
+      const id = document.getElementById("addId").value.trim();
+      const documentValue = document.getElementById("addDoc").value.trim();
+      const statusEl = document.getElementById("addStatus");
+      let metadata = {};
+      if (!collection) {
+        statusEl.textContent = "Select a collection first.";
+        return;
+      }
+      if (!id || !documentValue) {
+        statusEl.textContent = "ID and document are required.";
+        return;
+      }
+      const metaRaw = document.getElementById("addMeta").value;
+      if (metaRaw.trim()) {
+        try {
+          metadata = parseJson(metaRaw);
+        } catch (err) {
+          statusEl.textContent = err.message;
+          return;
+        }
+      }
+      statusEl.textContent = "Saving…";
+      const res = await fetch(`/api/collections/${encodeURIComponent(collection)}/items`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: [{ id, document: documentValue, metadata }] }),
+      });
+      if (!res.ok) {
+        statusEl.textContent = "Failed to add document.";
+        return;
+      }
+      statusEl.textContent = "Added.";
+      document.getElementById("addId").value = "";
+      document.getElementById("addDoc").value = "";
+      document.getElementById("addMeta").value = "";
+      await selectCollection(collection);
+    }
+
+    async function viewDetail(collection, id) {
+      const modal = document.getElementById("detailModal");
+      const detailTitle = document.getElementById("detailTitle");
+      const detailMeta = document.getElementById("detailMeta");
+      const detailBody = document.getElementById("detailBody");
+      modal.classList.add("show");
+      detailTitle.textContent = `${collection} / ${id}`;
+      detailMeta.textContent = "Loading…";
+      detailBody.textContent = "";
+      const res = await fetch(
+        `/api/collections/${encodeURIComponent(collection)}/item?id=${encodeURIComponent(id)}`
+      );
+      if (!res.ok) {
+        detailMeta.textContent = "Not found.";
+        detailBody.textContent = "";
+        return;
+      }
+      const data = await res.json();
+      detailMeta.textContent = JSON.stringify(data.metadata || {});
+      detailBody.textContent = data.document || "";
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.remove("show");
+    }
+
+    function backdropClose(e) {
+      if (e.target.id === "detailModal") closeModal();
+    }
+
+    function renderInlineQueryResults(collection, results) {
+      lastQueryCollection = collection;
+      lastQueryResults = results;
+      const container = document.getElementById("inlineQueryResults");
+      if (!container) return;
+      container.previousElementSibling.textContent = `Query Results (${collection})`;
+      if (!results.length) {
+        container.innerHTML = '<div class="muted">No matches.</div>';
+        return;
+      }
+      const docCountChip = document.getElementById("docCountChip");
+      if (docCountChip) {
+        docCountChip.textContent = `${results.length} results`;
+      }
+      const rows = results
+        .map(
+          (r, i) => `
+            <tr>
+              <td><code>${r.id}</code></td>
+              <td>${(r.distance ?? 0).toFixed(3)}</td>
+              <td>
+                <div style="display:flex; gap:6px;">
+                  <button class="ghost" onclick="viewDetail('${collection}','${r.id}')">Detail</button>
+                  <button class="ghost" onclick="deleteItems(['${r.id}'], { stayOnResults: true, collectionOverride: '${collection}' })">Delete</button>
+                </div>
+              </td>
+            </tr>`
+        )
+        .join("");
+      container.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table class="table">
+            <thead><tr><th>ID</th><th>Distance</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    loadInfo();
+    loadCollections();
+  </script>
+</body>
+</html>
